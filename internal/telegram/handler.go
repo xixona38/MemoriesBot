@@ -3,13 +3,13 @@ package telegram
 import "log/slog"
 
 type Handler struct {
-	svc    *Service
+	repo   *UsersRepository
 	logger *slog.Logger
 }
 
-func NewHandler(svc *Service, logger *slog.Logger) *Handler {
+func NewHandler(repo *UsersRepository, logger *slog.Logger) *Handler {
 	return &Handler{
-		svc:    svc,
+		repo:   repo,
 		logger: logger,
 	}
 }

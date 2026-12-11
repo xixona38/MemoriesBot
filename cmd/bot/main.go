@@ -9,6 +9,7 @@ import (
 	"github.com/go-telegram/bot"
 	"github.com/xixona38/MemoriesBot.git/internal/config"
 	"github.com/xixona38/MemoriesBot.git/internal/platfrom/database"
+	"github.com/xixona38/MemoriesBot.git/internal/reminder"
 	"github.com/xixona38/MemoriesBot.git/internal/telegram"
 )
 
@@ -36,8 +37,8 @@ func main() {
 	}
 	defer pool.Close()
 	userRepo := telegram.NewUsersRepositriy(pool)
-	svc := telegram.NewService(userRepo)
-	handler := telegram.NewHandler(svc, logger)
+	handler := telegram.NewHandler(userRepo, logger)
+	sender := telegram.NewSender(handler)
 
 	opts := []bot.Option{
 		bot.WithMessageTextHandler("/start", bot.MatchTypeExact, handler.StartHandler),
@@ -51,5 +52,9 @@ func main() {
 		)
 		os.Exit(1)
 	}
+
+	reminder := reminder.NewReminder(b, sender, userRepo, logger)
+	go reminder.Check(ctx)
+
 	b.Start(ctx)
 }

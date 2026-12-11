@@ -2,7 +2,6 @@ package telegram
 
 import (
 	"context"
-	"log/slog"
 
 	"github.com/go-telegram/bot"
 	"github.com/go-telegram/bot/models"
@@ -16,7 +15,7 @@ func (h *Handler) StartHandler(ctx context.Context, b *bot.Bot, update *models.U
 
 	userID := update.Message.From.ID
 	name := update.Message.From.FirstName
-	if err := h.svc.repo.AddUser(ctx, userID, name); err != nil {
+	if err := h.repo.AddUser(ctx, userID, name); err != nil {
 		h.logger.Error(
 			"Failed to save user id",
 			"error", err,
@@ -30,7 +29,7 @@ func (h *Handler) StartHandler(ctx context.Context, b *bot.Bot, update *models.U
 	})
 
 	if err != nil {
-		slog.Error(
+		h.logger.Error(
 			"failed to send message to user",
 			"error", err,
 		)
